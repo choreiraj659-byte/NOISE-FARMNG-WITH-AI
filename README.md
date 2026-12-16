@@ -1,0 +1,2 @@
+# NOISE-FARMNG-WITH-AI
+Be smart 
