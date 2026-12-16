@@ -1,0 +1,2327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090713">
+<title>NOISE-FARMING</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #090713;
+  --panel: #151124;
+  --panel2: #1d1730;
+  --pink: #ed70d5;
+  --purple: #a77aff;
+  --white: #ffffff;
+  --muted: #aaa2bd;
+  --border: rgba(195,150,255,.16);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  color: white;
+}
+
+.app {
+  width: 100%;
+  max-width: 520px;
+  min-height: 100vh;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(147,75,210,.15), transparent 45%),
+    radial-gradient(ellipse at 90% 80%, rgba(229,83,192,.08), transparent 40%),
+    var(--bg);
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 24px 20px 35px;
+  animation: pageIn .45s ease both;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes pageIn {
+  from {opacity:0; transform:translateY(12px)}
+  to {opacity:1; transform:translateY(0)}
+}
+
+@keyframes glow {
+  0%,100% {box-shadow:0 0 25px rgba(224,92,220,.25),0 0 60px rgba(153,92,255,.12)}
+  50% {box-shadow:0 0 45px rgba(224,92,220,.48),0 0 90px rgba(153,92,255,.25)}
+}
+
+@keyframes orbPulse {
+  0%,100% {transform:scale(1)}
+  50% {transform:scale(1.045)}
+}
+
+@keyframes wave {
+  0%,100% {transform:scale(.92);opacity:.25}
+  50% {transform:scale(1.12);opacity:.65}
+}
+
+@keyframes float {
+  0%,100% {transform:translateY(0)}
+  50% {transform:translateY(-9px)}
+}
+
+@keyframes fadeText {
+  from {opacity:0}
+  to {opacity:1}
+}
+
+.top-credit {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #c4a8e8;
+  margin-top: 12px;
+}
+
+.brand {
+  font-size: clamp(25px,7vw,35px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  background: linear-gradient(90deg,#fff,#f1a2e9,#b69aff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  margin-top: 9px;
+  line-height: 1.6;
+}
+
+.mic-area {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  margin: 65px auto 45px;
+  display: grid;
+  place-items: center;
+}
+
+.mic-wave {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(235,113,225,.4);
+  border-radius: 50%;
+  animation: wave 4s ease-in-out infinite;
+}
+
+.mic-wave:nth-child(2) {
+  width: 82%;
+  height: 82%;
+  animation-delay: .6s;
+}
+
+.mic-wave:nth-child(3) {
+  width: 64%;
+  height: 64%;
+  animation-delay: 1.2s;
+}
+
+.mic-orb {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  background: radial-gradient(circle at 35% 30%,#f8b0ee,#b04bd4 45%,#48217d 100%);
+  border: 2px solid rgba(255,255,255,.35);
+  animation: orbPulse 3s ease-in-out infinite,glow 3s infinite;
+  position: relative;
+  z-index: 2;
+}
+
+.mic-orb.listening {
+  animation: orbPulse .8s ease-in-out infinite,glow 1s infinite;
+}
+
+.primary-btn {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 22px auto;
+  padding: 17px;
+  border-radius: 16px;
+  background: linear-gradient(110deg,#d74fc3,#8756df);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  box-shadow: 0 8px 30px rgba(183,77,210,.25);
+  transition: .25s;
+}
+
+.primary-btn:active {
+  transform: scale(.97);
+}
+
+.secondary-btn {
+  padding: 13px 18px;
+  border-radius: 13px;
+  background: #211a34;
+  border: 1px solid var(--border);
+  color: #e7d9ff;
+  font-weight: 600;
+}
+
+.back-btn {
+  background: transparent;
+  color: #d6b6f5;
+  padding: 10px 0;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.heading {
+  font-size: 25px;
+  font-weight: 700;
+  text-align: center;
+  margin: 15px 0 8px;
+}
+
+.card {
+  background: linear-gradient(145deg,rgba(31,24,49,.96),rgba(18,15,31,.96));
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 19px;
+  margin: 13px 0;
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+}
+
+.field-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #c9a9e8;
+  margin: 17px 0 9px;
+  font-weight: 700;
+}
+
+.field {
+  width: 100%;
+  background: #0e0b19;
+  border: 1px solid var(--border);
+  color: white;
+  border-radius: 13px;
+  padding: 15px;
+  outline: none;
+  font-size: 14px;
+}
+
+.field:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 15px rgba(167,122,255,.15);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.feature {
+  min-height: 135px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(145deg,#211832,#121020);
+  padding: 17px;
+  text-align: left;
+  transition: .25s;
+}
+
+.feature:active {
+  transform: scale(.96);
+}
+
+.feature .emoji {
+  font-size: 27px;
+  display: block;
+  margin-bottom: 14px;
+}
+
+.feature strong {
+  font-size: 14px;
+  display: block;
+}
+
+.feature small {
+  color: var(--muted);
+  font-size: 10px;
+  display: block;
+  margin-top: 6px;
+}
+
+.feature.wide {
+  grid-column: span 2;
+  min-height: 115px;
+  background: linear-gradient(110deg,#39204b,#1b1630);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header .brand {
+  font-size: 19px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: #20182f;
+  border: 1px solid var(--border);
+  font-size: 18px;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 30px;
+  padding: 7px 12px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #eacbff;
+  background: rgba(174,113,255,.14);
+  border: 1px solid var(--border);
+}
+
+.stat {
+  font-size: 32px;
+  font-weight: 700;
+  color: #dfa0f1;
+}
+
+.meter {
+  width: 100%;
+  height: 9px;
+  border-radius: 20px;
+  background: #302741;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 20px;
+  background: linear-gradient(90deg,#a66bff,#f07bd8);
+  transition: width .5s;
+}
+
+.option {
+  width: 100%;
+  padding: 15px;
+  margin: 7px 0;
+  text-align: left;
+  border-radius: 13px;
+  color: white;
+  background: #1b1629;
+  border: 1px solid var(--border);
+}
+
+.option.selected {
+  border-color: var(--purple);
+  background: #302044;
+}
+
+.option.correct {
+  border-color: #8dcead;
+}
+
+.option.wrong {
+  border-color: #d78caa;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.footer-note {
+  color: #827993;
+  text-align: center;
+  font-size: 10px;
+  margin-top: 25px;
+  line-height: 1.6;
+}
+
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#db79d7,#8061d5);
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  margin: 15px auto;
+  overflow: hidden;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media(max-width:360px) {
+  .page {padding:20px 15px}
+  .mic-area {width:220px;height:220px}
+  .feature {padding:13px}
+}
+
+/* ADD-ON FEATURES: preserve the original NOISE-FARMING theme */
+.addon-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.addon-actions button{min-height:46px}
+.qr-wrap{display:flex;justify-content:center;align-items:center;padding:16px;background:#fff;border-radius:18px;margin:15px auto;max-width:290px;min-height:290px}
+#nfQrCanvas{width:100%;max-width:250px;height:auto;image-rendering:pixelated}
+.qr-caption{text-align:center;color:#d7c5f2;font-size:12px;line-height:1.6}
+.hand-note{background:repeating-linear-gradient(to bottom,#fffdf0 0,#fffdf0 30px,#c9d8ee 31px,#fffdf0 32px);color:#e0b900;border:1px solid #e6dca9;border-radius:12px;padding:18px;min-height:150px;white-space:pre-wrap;line-height:32px;font-size:19px;overflow-wrap:anywhere}
+.hand-note.natural{font-family:'Comic Sans MS','Segoe Print',cursive;font-style:italic;letter-spacing:.2px}
+.hand-note.neat{font-family:'Segoe Print','Comic Sans MS',cursive;font-style:normal;letter-spacing:.4px}
+.addon-status{font-size:11px;color:#f2d5ff;margin-top:9px;line-height:1.6}
+.addon-preview{width:100%;max-height:230px;object-fit:contain;border-radius:12px;background:#0e0b19;margin-top:10px}
+@media print{body *{visibility:hidden!important}#qrPrintArea,#qrPrintArea *{visibility:visible!important}#qrPrintArea{position:absolute;left:0;top:0;width:100%;background:#fff!important;color:#111!important}}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+<!-- ================================= -->
+<!-- PAGE 1: WELCOME -->
+<!-- ================================= -->
+
+<section class="page active" id="welcome">
+
+  <div class="top-credit">DEVELOPED BY RAJ CHOREI</div>
+
+  <h1 class="brand" style="margin-top:22px">
+    𝐍𝐎𝐈𝐒𝐄-𝐅𝐀𝐑𝐌𝐈𝐍𝐆
+  </h1>
+
+  <p class="subtitle">A new way to understand your sound environment.</p>
+
+  <div class="mic-area">
+    <div class="mic-wave"></div>
+    <div class="mic-wave"></div>
+    <div class="mic-wave"></div>
+    <div class="mic-orb">🎙</div>
+  </div>
+
+  <div style="text-align:center">
+    <span class="status">SOUND INTELLIGENCE</span>
+  </div>
+
+  <button class="primary-btn" onclick="startApp()">
+    GET STARTED
+  </button>
+
+  <p class="footer-note">YOUR SOUND. YOUR ENVIRONMENT. YOUR EXPERIENCE.</p>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- PAGE 2: CREATE PROFILE -->
+<!-- ================================= -->
+
+<section class="page" id="profile-create">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">CREATE YOUR PROFILE</h2>
+  <p class="subtitle">Your identity.</p>
+
+  <div class="card" style="text-align:center;margin-top:35px">
+
+    <div class="profile-avatar" id="profilePreview">👤</div>
+
+    <label class="secondary-btn" style="display:inline-block">
+      ADD PROFILE PHOTO
+      <input type="file" accept="image/*" id="photoInput"
+      onchange="previewPhoto(event)" hidden>
+    </label>
+
+    <label class="field-label" style="text-align:left">
+      YOUR NAME
+    </label>
+
+    <input class="field" id="profileName"
+    placeholder="Enter your name" maxlength="35">
+
+    <button class="primary-btn" onclick="createProfile()">
+      CREATE PROFILE
+    </button>
+
+  </div>
+
+  <p class="footer-note">Your profile is stored on this device.</p>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- PAGE 3: MAIN FEATURES -->
+<!-- ================================= -->
+
+<section class="page" id="features">
+
+  <div class="header">
+
+    <button class="icon-btn" onclick="openProfile()">👤</button>
+
+    <h2 class="brand">NOISE-FARMING</h2>
+
+    <button class="icon-btn" onclick="showPage('notifications')">♧</button>
+
+  </div>
+
+  <p class="muted" id="welcomeName">WELCOME</p>
+
+  <h2 class="heading" style="text-align:left;margin-top:5px">
+    Explore Features
+  </h2>
+
+  <p class="muted">Choose your experience.</p>
+
+  <div class="feature-grid">
+
+    <button class="feature wide" onclick="showPage('farm-setup')">
+      <span class="emoji">🎙️</span>
+      <strong>NOISE-FARMING</strong>
+      <small>Start your own sound monitoring session</small>
+    </button>
+
+    <button class="feature" onclick="showPage('analysis')">
+      <span class="emoji">〽️</span>
+      <strong>SOUND ANALYSIS</strong>
+      <small>Explore sound activity</small>
+    </button>
+
+    <button class="feature" onclick="showPage('history')">
+      <span class="emoji">◷</span>
+      <strong>SESSION HISTORY</strong>
+      <small>Your saved reports</small>
+    </button>
+
+    <button class="feature" onclick="showPage('alerts')">
+      <span class="emoji">♧</span>
+      <strong>NOISE ALERTS</strong>
+      <small>Independent noise monitoring</small>
+    </button>
+
+    <button class="feature" onclick="showPage('noise-map')">
+      <span class="emoji">⌖</span>
+      <strong>NOISE MAP</strong>
+      <small>Explore sound environments</small>
+    </button>
+
+    <button class="feature wide" onclick="showPage('mcq')">
+      <span class="emoji">✧</span>
+      <strong>MCQ CHALLENGE</strong>
+      <small>Test your knowledge with challenging questions</small>
+    </button>
+
+    <button class="feature wide" onclick="showPage('ai-assistant')">
+      <span class="emoji">✦</span>
+      <strong>AI LEARNING ASSISTANT</strong>
+      <small>Voice, photo questions, revision notes and learning tools</small>
+    </button>
+
+  </div>
+
+  <p class="footer-note">NOISE-FARMING • DEVELOPED BY RAJ CHOREI</p>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- PROFILE DASHBOARD -->
+<!-- ================================= -->
+
+<section class="page" id="profile-dashboard">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">YOUR PROFILE</h2>
+
+  <div class="card" style="text-align:center">
+
+    <div class="profile-avatar" id="dashboardAvatar">👤</div>
+
+    <h2 id="dashboardName">Your Name</h2>
+
+    <p class="muted">NOISE-FARMING USER</p>
+
+  </div>
+
+  <div class="card">
+    <p class="muted">YOUR DEVICE ACTIVITY</p>
+    <h3>Personal Dashboard</h3>
+    <p class="muted" style="margin-top:8px">
+      Manage your profile and saved activity.
+    </p>
+  </div>
+
+  <button class="secondary-btn" style="width:100%"
+  onclick="showPage('settings')">SETTINGS</button>
+
+  <button class="secondary-btn" style="width:100%;margin-top:12px"
+  onclick="editProfile()">EDIT PROFILE</button>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- NOISE-FARMING SETUP -->
+<!-- ================================= -->
+
+<section class="page" id="farm-setup">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">NOISE-FARMING</h2>
+
+  <p class="subtitle">Configure your monitoring session.</p>
+
+  <div class="mic-area" style="width:170px;height:170px;margin:25px auto">
+    <div class="mic-wave"></div>
+    <div class="mic-wave"></div>
+    <div class="mic-orb" style="width:90px;height:90px;font-size:34px">🎙</div>
+  </div>
+
+  <div class="card">
+
+    <label class="field-label">PEOPLE IN THE AREA</label>
+
+    <input class="field" type="number" id="peopleCount"
+    min="1" max="10000" placeholder="Enter number of people">
+
+    <label class="field-label">MONITORING DURATION</label>
+
+    <select class="field" id="durationSelect"
+    onchange="toggleCustomDuration()">
+      <option value="10">10 SECONDS</option>
+      <option value="30">30 SECONDS</option>
+      <option value="60" selected>60 SECONDS</option>
+      <option value="120">2 MINUTES</option>
+      <option value="300">5 MINUTES</option>
+      <option value="600">10 MINUTES</option>
+      <option value="custom">CUSTOM DURATION</option>
+    </select>
+
+    <input class="field hidden" style="margin-top:12px"
+    type="number" id="customDuration"
+    placeholder="Enter duration in seconds" min="1" max="3600">
+
+    <button class="primary-btn" onclick="startFarming()">
+      START NOISE-FARMING
+    </button>
+
+  </div>
+
+  <p class="footer-note">
+    Microphone access will be requested when monitoring begins.
+  </p>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- NOISE-FARMING LIVE SESSION -->
+<!-- ================================= -->
+
+<section class="page" id="farm-live">
+
+  <button class="back-btn" onclick="stopFarmConfirm()">← BACK</button>
+
+  <h2 class="heading">LIVE MONITORING</h2>
+
+  <div style="text-align:center;margin-top:30px">
+
+    <div class="mic-area" style="margin:15px auto">
+      <div class="mic-wave"></div>
+      <div class="mic-wave"></div>
+      <div class="mic-wave"></div>
+      <div class="mic-orb listening" id="liveOrb">🎙</div>
+    </div>
+
+    <span class="status" id="liveStatus">LIVE LISTENING</span>
+
+    <h1 class="stat" id="liveTimer" style="margin-top:20px">01:00</h1>
+
+    <p class="muted">TIME REMAINING</p>
+
+    <div class="card">
+      <p class="muted">CURRENT SOUND ACTIVITY</p>
+      <h2 class="stat" id="liveActivity">--</h2>
+      <div class="meter">
+        <div class="meter-fill" id="liveMeter"></div>
+      </div>
+      <p class="muted">Estimated relative sound intensity</p>
+    </div>
+
+    <button class="secondary-btn" onclick="stopFarmConfirm()">
+      STOP MONITORING
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- NOISE-FARMING RESULTS -->
+<!-- ================================= -->
+
+<section class="page" id="farm-results">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">MONITORING RESULTS</h2>
+
+  <div class="card">
+
+    <p class="muted">SOUND ACTIVITY</p>
+
+    <h1 class="stat" id="resultPercent">--</h1>
+
+    <span class="status" id="resultLevel">ANALYSIS</span>
+
+    <div class="meter">
+      <div class="meter-fill" id="resultMeter"></div>
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div style="display:flex;justify-content:space-between">
+      <span class="muted">People present</span>
+      <strong id="resultPeople">--</strong>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:15px">
+      <span class="muted">Monitoring duration</span>
+      <strong id="resultDuration">--</strong>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:15px">
+      <span class="muted">Average activity</span>
+      <strong id="resultAverage">--</strong>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h3>SOUND ACTIVITY REPORT</h3>
+    <p class="muted" id="soundReport" style="margin-top:10px">
+      Your report will appear here.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>SAFETY TIP</h3>
+    <p class="muted" id="safetyTip" style="margin-top:10px"></p>
+  </div>
+
+  <button class="primary-btn" onclick="saveSession()">
+    SAVE SESSION
+  </button>
+
+  <button class="secondary-btn" style="width:100%"
+  onclick="showPage('history')">VIEW HISTORY</button>
+
+  <button class="secondary-btn" style="width:100%;margin-top:12px"
+  onclick="showPage('features')">DONE</button>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- SOUND ANALYSIS -->
+<!-- ================================= -->
+
+<section class="page" id="analysis">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">SOUND ANALYSIS</h2>
+
+  <p class="subtitle">Understand your sound environment.</p>
+
+  <div class="card" style="text-align:center">
+
+    <div class="mic-area" style="width:145px;height:145px;margin:15px auto">
+      <div class="mic-wave"></div>
+      <div class="mic-orb" id="analysisOrb"
+      style="width:80px;height:80px;font-size:30px">🎙</div>
+    </div>
+
+    <span class="status" id="analysisStatus">READY TO ANALYSE</span>
+
+    <h2 class="stat" id="analysisValue">--</h2>
+
+    <div class="meter">
+      <div class="meter-fill" id="analysisMeter"></div>
+    </div>
+
+    <button class="primary-btn" onclick="startAnalysis()">
+      START LIVE ANALYSIS
+    </button>
+
+    <button class="secondary-btn" onclick="stopAnalysis()">
+      STOP ANALYSIS
+    </button>
+
+  </div>
+
+  <div class="card">
+    <h3>ANALYSIS INFORMATION</h3>
+    <p class="muted" style="margin-top:9px">
+      View relative sound activity, average intensity and changes
+      over time using actual microphone measurements.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>ACTIVITY REPORT</h3>
+    <p class="muted" id="analysisReport">Start analysis to generate a report.</p>
+  </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- SESSION HISTORY -->
+<!-- ================================= -->
+
+<section class="page" id="history">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">SESSION HISTORY</h2>
+
+  <p class="subtitle">Your saved monitoring and analysis reports.</p>
+
+  <div class="card">
+    <input class="field" id="historySearch"
+    placeholder="Search saved sessions..." oninput="renderHistory()">
+  </div>
+
+  <div id="historyList">
+    <div class="card">
+      <p class="muted">No saved sessions yet.</p>
+    </div>
+  </div>
+
+  <button class="secondary-btn" style="width:100%"
+  onclick="showPage('features')">BACK TO FEATURES</button>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- NOISE ALERTS -->
+<!-- ================================= -->
+
+<section class="page" id="alerts">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">NOISE ALERTS</h2>
+
+  <p class="subtitle">Independent sound activity monitoring.</p>
+
+  <div class="card" style="text-align:center">
+
+    <div class="mic-area" style="width:145px;height:145px;margin:15px auto">
+      <div class="mic-wave"></div>
+      <div class="mic-orb" id="alertOrb"
+      style="width:80px;height:80px;font-size:30px">♧</div>
+    </div>
+
+    <span class="status" id="alertStatus">ALERTS DISABLED</span>
+
+    <label class="field-label" style="text-align:left">
+      SOUND ACTIVITY THRESHOLD (%)
+    </label>
+
+    <input type="range" min="10" max="100" value="65"
+    id="alertThreshold" style="width:100%">
+
+    <p class="muted" id="thresholdValue">65% threshold</p>
+
+    <label class="field-label" style="text-align:left">
+      REQUIRED CONTINUOUS DURATION
+    </label>
+
+    <select class="field" id="alertDuration">
+      <option value="5">5 SECONDS</option>
+      <option value="10" selected>10 SECONDS</option>
+      <option value="30">30 SECONDS</option>
+      <option value="60">1 MINUTE</option>
+    </select>
+
+    <button class="primary-btn" id="alertToggle"
+    onclick="toggleAlerts()">ENABLE NOISE ALERTS</button>
+
+  </div>
+
+  <div class="card">
+    <h3>ALERT INFORMATION</h3>
+    <p class="muted" style="margin-top:9px">
+      Alerts are triggered when measured sound activity remains
+      above your selected threshold for the chosen duration.
+    </p>
+  </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- NOISE MAP -->
+<!-- ================================= -->
+
+<section class="page" id="noise-map">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">NOISE MAP</h2>
+
+  <p class="subtitle">Explore reported sound environments.</p>
+
+  <div class="card" style="text-align:center">
+
+    <div style="font-size:55px;margin:15px">⌖</div>
+
+    <h3>EXPLORE YOUR AREA</h3>
+
+    <p class="muted" style="margin-top:10px">
+      View available community sound reports and verified
+      measurements when online map data is available.
+    </p>
+
+    <button class="primary-btn" onclick="loadNoiseMap()">
+      EXPLORE MAP
+    </button>
+
+  </div>
+
+  <div id="mapContainer" class="card">
+    <p class="muted">Map information will appear here.</p>
+  </div>
+
+  <div class="card">
+    <h3>SOUND LEVEL LEGEND</h3>
+    <p class="muted" style="margin-top:10px">
+      🟢 Low activity<br><br>
+      🟡 Moderate activity<br><br>
+      🩷 High activity
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>COMMUNITY REPORT</h3>
+    <p class="muted" style="margin-top:8px">
+      Community submissions will be clearly labelled and
+      distinguished from verified measurements.
+    </p>
+    <button class="secondary-btn" style="width:100%;margin-top:15px"
+    onclick="submitMapReport()">SUBMIT MY REPORT</button>
+  </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- MCQ CHALLENGE HOME -->
+<!-- ================================= -->
+
+<section class="page" id="mcq">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">MCQ CHALLENGE</h2>
+
+  <p class="subtitle">Challenge your thinking. Test your knowledge.</p>
+
+  <div class="mic-area" style="width:155px;height:155px;margin:20px auto">
+    <div class="mic-wave"></div>
+    <div class="mic-wave"></div>
+    <div class="mic-orb" style="width:85px;height:85px;font-size:32px">✧</div>
+  </div>
+
+  <div id="categoryList"></div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- MCQ QUESTION SCREEN -->
+<!-- ================================= -->
+
+<section class="page" id="mcq-question">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <div class="header">
+    <span class="status" id="mcqCategory">CHALLENGE</span>
+    <span class="muted" id="mcqProgress"></span>
+  </div>
+
+  <div class="card">
+
+    <p class="muted">CURRENT QUESTION</p>
+
+    <h2 id="questionText" style="font-size:19px;line-height:1.5;margin-top:15px">
+      Question will appear here.
+    </h2>
+
+  </div>
+
+  <div id="answerOptions"></div>
+
+  <div class="card hidden" id="answerExplanation">
+    <h3>EXPLANATION</h3>
+    <p class="muted" id="explanationText" style="margin-top:9px"></p>
+  </div>
+
+  <button class="primary-btn" id="nextQuestion"
+  onclick="nextMCQ()" disabled>
+    CONTINUE
+  </button>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- MCQ STAGE RESULT -->
+<!-- ================================= -->
+
+<section class="page" id="mcq-stage">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">STAGE COMPLETED</h2>
+
+  <div class="card" style="text-align:center">
+
+    <div style="font-size:48px">✧</div>
+
+    <h1 class="stat" id="stageScore">--</h1>
+
+    <p class="muted">YOUR STAGE SCORE</p>
+
+    <div class="meter">
+      <div class="meter-fill" id="stageMeter"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-around;margin-top:22px">
+      <div>
+        <h2 id="stageCorrect">0</h2>
+        <p class="muted">CORRECT</p>
+      </div>
+      <div>
+        <h2 id="stageWrong">0</h2>
+        <p class="muted">INCORRECT</p>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="primary-btn" onclick="continueMCQ()">
+    CONTINUE CHALLENGE
+  </button>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- MCQ FINAL RESULT -->
+<!-- ================================= -->
+
+<section class="page" id="mcq-final">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">CHALLENGE COMPLETED</h2>
+
+  <div class="card" style="text-align:center">
+
+    <div style="font-size:48px">✧</div>
+
+    <h1 class="stat" id="finalScore">--</h1>
+
+    <p class="muted">FINAL SCORE</p>
+
+    <div class="meter">
+      <div class="meter-fill" id="finalMeter"></div>
+    </div>
+
+    <h3 id="finalRating" style="margin-top:20px">YOUR PERFORMANCE</h3>
+
+    <p class="muted" id="finalDetails" style="margin-top:10px"></p>
+
+  </div>
+
+  <button class="secondary-btn" style="width:100%"
+  onclick="reviewWrongAnswers()">REVIEW INCORRECT ANSWERS</button>
+
+  <button class="primary-btn" onclick="showPage('mcq')">
+    BACK TO CHALLENGES
+  </button>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- AI LEARNING ASSISTANT ADD-ON -->
+<!-- ================================= -->
+<section class="page" id="ai-assistant">
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+  <h2 class="heading">AI LEARNING ASSISTANT</h2>
+  <p class="subtitle">Voice-first learning tools for NOISE-FARMING.</p>
+
+  <div class="card" style="text-align:center">
+    <div class="mic-area" style="width:145px;height:145px;margin:12px auto">
+      <div class="mic-wave"></div><div class="mic-wave"></div>
+      <div class="mic-orb" id="aiVoiceOrb" style="width:82px;height:82px;font-size:32px">🎙</div>
+    </div>
+    <span class="status" id="aiVoiceStatus">VOICE ASSISTANT READY</span>
+    <p class="muted" style="margin-top:12px">Speak a question. Voice recognition is available where your browser supports it.</p>
+    <button class="primary-btn" id="aiListenBtn" onclick="startAIVoice()">START SPEAKING</button>
+    <p id="aiVoiceTranscript" class="muted">Your spoken words will appear here.</p>
+    <p class="addon-status">Real AI answers are not active yet. A secure adult-managed backend connection is required; this page will not pretend to generate AI answers before that connection exists.</p>
+  </div>
+
+  <div class="card" id="nfAIChatCard">
+    <h3>GEMINI AI CHAT</h3>
+    <p class="muted" style="margin-top:8px">Ask questions about school subjects, science, maths and more.</p>
+    <div id="nfAIChatLog" aria-live="polite" style="max-height:300px;overflow:auto;margin:14px 0;padding:10px;border-radius:12px;background:rgba(8,8,24,.55)">
+      <p class="muted">Your AI conversation will appear here.</p>
+    </div>
+    <textarea class="field" id="nfAIInput" rows="3" placeholder="Type your question..."></textarea>
+    <button class="primary-btn" id="nfAISendBtn" onclick="sendNFQuestion()">ASK GEMINI</button>
+    <p id="nfAIStatus" class="addon-status">AI connection not configured yet.</p>
+  </div>
+
+  <div class="card">
+    <h3>PHOTO QUESTION SOLVER</h3>
+    <p class="muted" style="margin-top:8px">Choose a maths exercise, textbook question or handwritten question. After connecting the secure AI service, Gemini can read and explain the image.</p>
+    <label class="secondary-btn" style="display:block;text-align:center;margin-top:14px">TAKE PHOTO OR CHOOSE IMAGE
+      <input type="file" accept="image/*" capture="environment" id="aiQuestionPhoto" onchange="previewAIQuestion(event)" hidden>
+    </label>
+    <img id="aiQuestionPreview" class="addon-preview hidden" alt="Selected question preview">
+    <p id="aiPhotoStatus" class="addon-status">No image selected.</p>
+    <button class="primary-btn" onclick="solveNFPhotoQuestion()">SOLVE PHOTO WITH GEMINI</button>
+  </div>
+
+  <div class="card">
+    <h3>DIGITAL HANDWRITTEN NOTES</h3>
+    <p class="muted" style="margin-top:8px">Create revision notes with a yellow-pen appearance in either handwriting style.</p>
+    <textarea class="field" id="noteInput" rows="5" placeholder="Enter your answer or revision notes here..."></textarea>
+    <label class="field-label">HANDWRITING STYLE</label>
+    <select class="field" id="noteStyle" onchange="updateNotePreview()">
+      <option value="natural">Natural human handwriting</option>
+      <option value="neat">Neat school notes</option>
+    </select>
+    <div id="notePreview" class="hand-note natural" style="margin-top:14px">Your yellow-pen notes will appear here.</div>
+    <div class="addon-actions">
+      <button class="secondary-btn" onclick="updateNotePreview()">PREVIEW NOTES</button>
+      <button class="primary-btn" style="margin:0;max-width:none;padding:13px" onclick="saveAINote()">SAVE NOTES</button>
+    </div>
+    <p id="noteStatus" class="addon-status">Notes are saved locally on this device.</p>
+  </div>
+
+  <div class="card">
+    <h3>EDUCATIONAL IMAGE TOOLS</h3>
+    <p class="muted" style="margin-top:8px">Science diagrams, geometry illustrations and learning charts are planned here. Image generation requires the secure AI service to be connected.</p>
+    <button class="secondary-btn" style="width:100%;margin-top:14px" onclick="alert('Educational image generation will be enabled after the secure AI backend is connected.')">OPEN IMAGE GENERATOR</button>
+  </div>
+</section>
+
+<!-- ================================= -->
+<!-- SETTINGS -->
+<!-- ================================= -->
+
+<section class="page" id="settings">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">SETTINGS</h2>
+
+  <div class="card">
+    <h3>APP INFORMATION</h3>
+    <p class="muted" style="margin-top:10px">
+      NOISE-FARMING<br>
+      Developed by Raj Chorei
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>PRIVACY</h3>
+    <p class="muted" style="margin-top:10px">
+      Microphone access is requested only when required by
+      a feature. Monitoring can be stopped by the user.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>LOCAL DATA</h3>
+    <p class="muted" style="margin-top:10px">
+      Your profile and saved sessions are stored on this device.
+    </p>
+    <button class="secondary-btn" style="width:100%;margin-top:15px"
+    onclick="exportData()">EXPORT MY DATA</button>
+  </div>
+
+  <div class="card" id="qrPrintArea">
+    <h3>MY R QR CODE</h3>
+    <p class="muted" style="margin-top:8px">One colourful code for everyone. Scan it with another phone to open the NOISE-FARMING welcome page; registration and profile details are completed inside the app.</p>
+    <div class="qr-wrap"><canvas id="nfQrCanvas" width="600" height="600" aria-label="NOISE-FARMING QR code"></canvas></div>
+    <p class="qr-caption">NOISE-FARMING • SCAN TO OPEN</p>
+    <div class="addon-actions">
+      <button class="secondary-btn" onclick="downloadNFQR()">DOWNLOAD QR</button>
+      <button class="primary-btn" style="margin:0;max-width:none;padding:13px" onclick="printNFQR()">PRINT QR</button>
+    </div>
+    <p class="addon-status" id="qrStatus">The QR code opens the published project website. Confirm your GitHub Pages address before printing and sharing.</p>
+  </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- NOTIFICATIONS -->
+<!-- ================================= -->
+
+<section class="page" id="notifications">
+
+  <button class="back-btn" onclick="goBack()">← BACK</button>
+
+  <h2 class="heading">NOTIFICATIONS</h2>
+
+  <div class="card">
+    <p class="muted">Your app notifications will appear here.</p>
+  </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- APP ROOT CLOSING -->
+<!-- ================================= -->
+
+</div>
+
+<script>
+/* =========================================
+   NOISE-FARMING : APP ENGINE
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+let pageStack = [];
+let currentPage = "welcome";
+
+function showPage(id) {
+  if (currentPage !== id) pageStack.push(currentPage);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(id)?.classList.add("active");
+  currentPage = id;
+  if (id === "settings") setTimeout(drawNFQRCode, 80);
+}
+
+function goBack() {
+  if (currentPage === "farm-live") {
+    stopFarmConfirm();
+    return;
+  }
+
+  if (currentPage === "analysis") {
+    stopAnalysis();
+  }
+
+  if (currentPage === "alerts" && alertsOn) {
+    toggleAlerts();
+  }
+
+  const previous = pageStack.pop() || "features";
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(previous)?.classList.add("active");
+  currentPage = previous;
+}
+
+function resetStackTo(id) {
+  pageStack = [];
+  showPage(id);
+}
+
+
+/* =========================================
+   PROFILE & LOCAL STORAGE
+========================================= */
+
+let profilePhoto = "";
+let profileData = JSON.parse(localStorage.getItem("nf_profile") || "null");
+
+function startApp() {
+  if (profileData) {
+    updateProfileDisplay();
+    resetStackTo("features");
+  } else {
+    resetStackTo("profile-create");
+  }
+}
+
+function previewPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 4 * 1024 * 1024) {
+    alert("Choose a photo smaller than 4 MB.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    profilePhoto = reader.result;
+    $("profilePreview").innerHTML =
+      `<img src="${profilePhoto}" alt="Profile photo">`;
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function createProfile() {
+  const name = $("profileName").value.trim();
+
+  if (!name) {
+    alert("Please enter your name.");
+    return;
+  }
+
+  profileData = {
+    name,
+    photo: profilePhoto || ""
+  };
+
+  localStorage.setItem("nf_profile", JSON.stringify(profileData));
+
+  updateProfileDisplay();
+  resetStackTo("features");
+}
+
+function updateProfileDisplay() {
+  if (!profileData) return;
+
+  $("welcomeName").textContent = "WELCOME, " + profileData.name;
+
+  $("dashboardName").textContent = profileData.name;
+
+  if (profileData.photo) {
+    $("dashboardAvatar").innerHTML =
+      `<img src="${profileData.photo}" alt="Profile">`;
+  } else {
+    $("dashboardAvatar").textContent = "👤";
+  }
+}
+
+function openProfile() {
+  showPage("profile-dashboard");
+}
+
+function editProfile() {
+  $("profileName").value = profileData?.name || "";
+  profilePhoto = profileData?.photo || "";
+
+  if (profilePhoto) {
+    $("profilePreview").innerHTML =
+      `<img src="${profilePhoto}" alt="Profile">`;
+  } else {
+    $("profilePreview").textContent = "👤";
+  }
+
+  showPage("profile-create");
+}
+
+
+/* =========================================
+   MICROPHONE ENGINE
+========================================= */
+
+let audioContext = null;
+let micStream = null;
+let micSource = null;
+let analyser = null;
+let micData = null;
+
+let micRunning = false;
+
+async function openMicrophone() {
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    throw new Error("Microphone unavailable. Open this app through HTTPS or localhost in a supported browser.");
+  }
+
+  micStream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false
+    }
+  });
+
+  audioContext = new (window.AudioContext ||
+    window.webkitAudioContext)();
+
+  await audioContext.resume();
+
+  micSource = audioContext.createMediaStreamSource(micStream);
+  analyser = audioContext.createAnalyser();
+
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.4;
+
+  micSource.connect(analyser);
+
+  micData = new Float32Array(analyser.fftSize);
+
+  micRunning = true;
+
+  return true;
+}
+
+function getSoundActivity() {
+  if (!analyser || !micData) return 0;
+
+  analyser.getFloatTimeDomainData(micData);
+
+  let sum = 0;
+
+  for (let i = 0; i < micData.length; i++) {
+    sum += micData[i] * micData[i];
+  }
+
+  const rms = Math.sqrt(sum / micData.length);
+
+  // Relative activity estimate. Not calibrated dB.
+  // This is a device-dependent visual estimate.
+  const scaled = Math.min(100, Math.max(0,
+    (rms * 1000)));
+
+  return Math.round(scaled);
+}
+
+function closeMicrophone() {
+  micRunning = false;
+
+  if (micStream) {
+    micStream.getTracks().forEach(track => track.stop());
+    micStream = null;
+  }
+
+  if (micSource) {
+    try { micSource.disconnect(); } catch(e) {}
+    micSource = null;
+  }
+
+  if (audioContext) {
+    try { audioContext.close(); } catch(e) {}
+    audioContext = null;
+  }
+
+  analyser = null;
+  micData = null;
+}
+
+
+/* =========================================
+   NOISE-FARMING
+========================================= */
+
+let farmTimer = null;
+let farmDuration = 0;
+let farmRemaining = 0;
+let farmValues = [];
+let farmActive = false;
+let farmPeople = 0;
+
+function toggleCustomDuration() {
+  $("customDuration").classList.toggle(
+    "hidden",
+    $("durationSelect").value !== "custom"
+  );
+}
+
+function getDuration() {
+  if ($("durationSelect").value === "custom") {
+    return Number($("customDuration").value);
+  }
+
+  return Number($("durationSelect").value);
+}
+
+async function startFarming() {
+  farmPeople = Number($("peopleCount").value);
+  farmDuration = getDuration();
+
+  if (!farmPeople || farmPeople < 1) {
+    alert("Enter the number of people present.");
+    return;
+  }
+
+  if (!farmDuration || farmDuration < 1 ||
+      farmDuration > 3600) {
+    alert("Enter a valid monitoring duration (1–3600 seconds).");
+    return;
+  }
+
+  try {
+    await openMicrophone();
+  } catch(error) {
+    alert(error.message || "Microphone permission was not granted.");
+    closeMicrophone();
+    return;
+  }
+
+  farmRemaining = farmDuration;
+  farmValues = [];
+  farmActive = true;
+
+  $("liveStatus").textContent = "LIVE LISTENING";
+  $("liveOrb").classList.add("listening");
+
+  showPage("farm-live");
+
+  updateFarmTimer();
+
+  farmTimer = setInterval(() => {
+    if (!farmActive) return;
+
+    const value = getSoundActivity();
+
+    farmValues.push(value);
+
+    $("liveActivity").textContent = value + "%";
+    $("liveMeter").style.width = value + "%";
+
+    farmRemaining--;
+
+    updateFarmTimer();
+
+    if (farmRemaining <= 0) {
+      finishFarming();
+    }
+
+  }, 1000);
+}
+
+function updateFarmTimer() {
+  const m = Math.floor(farmRemaining / 60);
+  const s = farmRemaining % 60;
+
+  $("liveTimer").textContent =
+    String(m).padStart(2,"0") + ":" +
+    String(s).padStart(2,"0");
+}
+
+function stopFarmConfirm() {
+  if (!farmActive) {
+    goBack();
+    return;
+  }
+
+  if (confirm("Stop monitoring and discard this unfinished session?")) {
+    clearInterval(farmTimer);
+    farmActive = false;
+    closeMicrophone();
+    $("liveOrb").classList.remove("listening");
+    goBack();
+  }
+}
+
+function finishFarming() {
+  clearInterval(farmTimer);
+  farmActive = false;
+
+  closeMicrophone();
+
+  $("liveOrb").classList.remove("listening");
+
+  if (!farmValues.length) {
+    alert("No measurements were collected.");
+    showPage("farm-setup");
+    return;
+  }
+
+  const average = Math.round(
+    farmValues.reduce((a,b) => a+b,0) /
+    farmValues.length
+  );
+
+  const quiet = farmValues.filter(v => v < 25).length;
+  const moderate = farmValues.filter(v => v >= 25 && v < 60).length;
+  const loud = farmValues.filter(v => v >= 60).length;
+
+  let level = "LOW";
+  let tip = "Maintain a calm sound environment.";
+  let report = "";
+
+  if (average >= 60) {
+    level = "HIGH";
+    tip = "Reduce unnecessary shouting and move away from loud sound sources.";
+  } else if (average >= 25) {
+    level = "MODERATE";
+    tip = "Encourage people to speak one at a time.";
+  }
+
+  report =
+    "Quiet periods: " + quiet +
+    " • Moderate periods: " + moderate +
+    " • Loud periods: " + loud +
+    ". These are relative activity samples.";
+
+  $("resultPercent").textContent = average + "%";
+  $("resultMeter").style.width = average + "%";
+  $("resultLevel").textContent = level;
+
+  $("resultPeople").textContent = farmPeople;
+  $("resultDuration").textContent = farmDuration + " sec";
+  $("resultAverage").textContent = average + "%";
+
+  $("soundReport").textContent = report;
+  $("safetyTip").textContent = tip;
+
+  lastFarmReport = {
+    type: "Noise-Farming",
+    date: new Date().toLocaleString(),
+    people: farmPeople,
+    duration: farmDuration,
+    average,
+    level,
+    report,
+    tip
+  };
+
+  showPage("farm-results");
+}
+
+let lastFarmReport = null;
+
+function saveSession() {
+  if (!lastFarmReport) {
+    alert("No completed session available.");
+    return;
+  }
+
+  const sessions = getSessions();
+
+  sessions.unshift(lastFarmReport);
+
+  localStorage.setItem("nf_sessions", JSON.stringify(sessions));
+
+  alert("Session saved on this device.");
+
+  renderHistory();
+}
+
+function getSessions() {
+  return JSON.parse(localStorage.getItem("nf_sessions") || "[]");
+}
+
+
+/* =========================================
+   SOUND ANALYSIS
+========================================= */
+
+let analysisTimer = null;
+let analysisValues = [];
+let analysisOn = false;
+
+async function startAnalysis() {
+  if (analysisOn) return;
+
+  try {
+    await openMicrophone();
+  } catch(error) {
+    alert(error.message || "Microphone permission denied.");
+    return;
+  }
+
+  analysisOn = true;
+  analysisValues = [];
+
+  $("analysisStatus").textContent = "LIVE ANALYSIS";
+  $("analysisOrb").classList.add("listening");
+
+  analysisTimer = setInterval(() => {
+    if (!analysisOn) return;
+
+    const value = getSoundActivity();
+
+    analysisValues.push(value);
+
+    $("analysisValue").textContent = value + "%";
+    $("analysisMeter").style.width = value + "%";
+
+    $("analysisReport").textContent =
+      "Current relative activity: " + value +
+      "%. Samples collected: " + analysisValues.length;
+
+  }, 1000);
+}
+
+function stopAnalysis() {
+  if (!analysisOn) return;
+
+  clearInterval(analysisTimer);
+
+  analysisOn = false;
+  closeMicrophone();
+
+  $("analysisOrb").classList.remove("listening");
+  $("analysisStatus").textContent = "ANALYSIS STOPPED";
+
+  if (analysisValues.length) {
+    const avg = Math.round(
+      analysisValues.reduce((a,b)=>a+b,0) /
+      analysisValues.length
+    );
+
+    $("analysisReport").textContent =
+      "Average relative activity: " + avg +
+      "%. Measurements: " + analysisValues.length +
+      ". No calibrated dB reading.";
+  }
+}
+
+
+/* =========================================
+   SESSION HISTORY
+========================================= */
+
+function renderHistory() {
+  const sessions = getSessions();
+  const query = ($("historySearch")?.value || "").toLowerCase();
+
+  const filtered = sessions.filter(s =>
+    (s.type + " " + s.date + " " + s.level)
+    .toLowerCase().includes(query)
+  );
+
+  if (!filtered.length) {
+    $("historyList").innerHTML =
+      '<div class="card"><p class="muted">No matching saved sessions.</p></div>';
+    return;
+  }
+
+  $("historyList").innerHTML = filtered.map((s,i) => `
+    <div class="card">
+      <h3>${escapeHTML(s.type)}</h3>
+      <p class="muted">${escapeHTML(s.date)}</p>
+      <h2 class="stat">${s.average}%</h2>
+      <p class="muted">${escapeHTML(s.level || "Analysis")}</p>
+      <p class="muted" style="margin-top:10px">
+        ${escapeHTML(s.report || "")}
+      </p>
+      <button class="secondary-btn" style="margin-top:12px"
+      onclick="deleteSession(${i})">DELETE</button>
+    </div>
+  `).join("");
+}
+
+function deleteSession(index) {
+  const sessions = getSessions();
+
+  if (!confirm("Delete this saved session?")) return;
+
+  sessions.splice(index,1);
+
+  localStorage.setItem("nf_sessions",JSON.stringify(sessions));
+
+  renderHistory();
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+
+/* =========================================
+   NOISE ALERTS
+========================================= */
+
+let alertsOn = false;
+let alertTimer = null;
+let alertAbove = 0;
+let alertNotified = false;
+
+$("alertThreshold").addEventListener("input", () => {
+  $("thresholdValue").textContent =
+    $("alertThreshold").value + "% threshold";
+});
+
+async function toggleAlerts() {
+  if (alertsOn) {
+    stopAlerts();
+    return;
+  }
+
+  try {
+    await openMicrophone();
+  } catch(error) {
+    alert(error.message || "Microphone permission denied.");
+    return;
+  }
+
+  alertsOn = true;
+  alertAbove = 0;
+  alertNotified = false;
+
+  $("alertStatus").textContent = "MONITORING";
+  $("alertOrb").classList.add("listening");
+  $("alertToggle").textContent = "DISABLE NOISE ALERTS";
+
+  alertTimer = setInterval(() => {
+    const value = getSoundActivity();
+    const threshold = Number($("alertThreshold").value);
+    const required = Number($("alertDuration").value);
+
+    if (value >= threshold) {
+      alertAbove++;
+    } else {
+      alertAbove = 0;
+      alertNotified = false;
+    }
+
+    if (alertAbove >= required && !alertNotified) {
+      alertNotified = true;
+      sendNoiseNotification();
+    }
+
+  },1000);
+}
+
+function stopAlerts() {
+  clearInterval(alertTimer);
+  alertsOn = false;
+  closeMicrophone();
+
+  $("alertStatus").textContent = "ALERTS DISABLED";
+  $("alertOrb").classList.remove("listening");
+  $("alertToggle").textContent = "ENABLE NOISE ALERTS";
+}
+
+async function sendNoiseNotification() {
+  if (!("Notification" in window)) {
+    alert("High sound activity detected.");
+    return;
+  }
+
+  if (Notification.permission === "granted") {
+    new Notification("NOISE-FARMING", {
+      body: "High sound activity detected. Consider moving to a quieter area."
+    });
+  } else if (Notification.permission !== "denied") {
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+      new Notification("NOISE-FARMING", {
+        body: "High sound activity detected."
+      });
+    }
+  }
+}
+
+
+/* =========================================
+   NOISE MAP
+========================================= */
+
+function loadNoiseMap() {
+  $("mapContainer").innerHTML = `
+    <div class="card">
+      <h3>ONLINE MAP</h3>
+      <p class="muted" style="margin-top:10px">
+        Map search opens an online map.
+        Community noise measurements are not automatically available.
+      </p>
+      <button class="primary-btn" onclick="openOnlineMap()">
+        OPEN ONLINE MAP
+      </button>
+    </div>
+  `;
+}
+
+function openOnlineMap() {
+  window.open("https://www.openstreetmap.org/",
+    "_blank");
+}
+
+function submitMapReport() {
+  alert("Community map submission requires an online reporting service. No measurement has been uploaded.");
+}
+
+
+/* =========================================
+   MCQ CHALLENGE
+========================================= */
+
+const categories = [
+  "Science",
+  "Mathematics",
+  "Logic & Reasoning",
+  "Technology",
+  "History",
+  "Geography",
+  "Psychology",
+  "Astronomy",
+  "Philosophy",
+  "General Knowledge"
+];
+
+const questionBank = {
+  "Science":[
+    {q:"Which fundamental interaction has infinite range but is not the strongest interaction at nuclear scales?",a:["Gravity","Electromagnetic interaction","Weak interaction","Strong interaction"],c:1,e:"The electromagnetic interaction has infinite range, though its effects can be screened."},
+    {q:"Which process allows a liquid to cool below its normal freezing point without becoming solid?",a:["Supercooling","Sublimation","Condensation","Deposition"],c:0,e:"Supercooling occurs when a liquid remains liquid below its freezing point."}
+  ],
+  "Mathematics":[
+    {q:"If f(x)=x² and g(x)=2x+1, what is f(g(2))?",a:["9","16","25","36"],c:1,e:"g(2)=5, and f(5)=25. The correct answer is 25."},
+    {q:"What is the sum of the interior angles of a polygon with 12 sides?",a:["1800°","1620°","1980°","1440°"],c:3,e:"The sum is (n−2)×180° = 10×180° = 1800°. Correct option: 1800°."}
+  ],
+  "Logic & Reasoning":[
+    {q:"All A are B. Some B are C. Which conclusion necessarily follows?",a:["All A are C","Some A are C","Some C are B","No C are A"],c:2,e:"Some B are C means some C are B. No relationship between A and C is necessarily established."},
+    {q:"If a statement and its negation cannot both be true, this property is called:",a:["Completeness","Consistency","Contradiction","Equivalence"],c:1,e:"Consistency means statements in a system do not contradict one another."}
+  ],
+  "Technology":[
+    {q:"Which structure is commonly used to efficiently retrieve a value using an ordered key?",a:["Stack","Hash table","Queue","Tree traversal only"],c:1,e:"Hash tables provide efficient key-value lookup on average."},
+    {q:"What is the primary purpose of a cryptographic hash?",a:["Encrypt data reversibly","Compress video","Produce a fixed-size digest","Authenticate every user automatically"],c:2,e:"A hash maps input data to a fixed-size digest; it is not reversible encryption."}
+  ],
+  "History":[
+    {q:"Which agreement is commonly associated with ending the Thirty Years' War in 1648?",a:["Treaty of Utrecht","Peace of Westphalia","Treaty of Versailles","Congress of Vienna"],c:1,e:"The Peace of Westphalia is associated with ending the Thirty Years' War."},
+    {q:"The Meiji Restoration began in which year?",a:["1750","1868","1912","1603"],c:1,e:"The Meiji Restoration began in 1868."}
+  ],
+  "Geography":[
+    {q:"Which river crosses or forms part of the border of the greatest number of European countries?",a:["Danube","Rhine","Volga","Seine"],c:0,e:"The Danube passes through or borders numerous European countries."},
+    {q:"Which country contains the Atacama Desert?",a:["Peru only","Bolivia only","Chile","Argentina"],c:2,e:"The Atacama Desert is principally in northern Chile."}
+  ],
+  "Psychology":[
+    {q:"In classical conditioning, what is a stimulus that naturally triggers a response called?",a:["Conditioned stimulus","Neutral stimulus","Unconditioned stimulus","Operant"],c:2,e:"An unconditioned stimulus naturally triggers an unconditioned response."},
+    {q:"What is the term for recalling information more easily when the retrieval environment resembles the learning environment?",a:["Encoding specificity","Habituation","Priming only","Extinction"],c:0,e:"Encoding specificity describes how retrieval cues can be associated with the context of learning."}
+  ],
+  "Astronomy":[
+    {q:"What determines the spectral classification of a star primarily?",a:["Its distance","Its surface temperature","Its planet count","Its age alone"],c:1,e:"Stellar spectral types are primarily based on surface temperature."},
+    {q:"Which type of object is typically found at the centre of the Milky Way?",a:["White dwarf","Supermassive black hole","Neutron star cluster only","Brown dwarf"],c:1,e:"The Milky Way's centre contains Sagittarius A*, a supermassive black hole."}
+  ],
+  "Philosophy":[
+    {q:"The principle that a proposition cannot be both true and false in the same sense is:",a:["Principle of identity","Principle of non-contradiction","Principle of sufficient reason","Occam's razor"],c:1,e:"The principle of non-contradiction states that a proposition and its negation cannot both be true in the same sense."},
+    {q:"Which philosophical approach evaluates actions mainly by their consequences?",a:["Deontology","Consequentialism","Virtue ethics","Phenomenology"],c:1,e:"Consequentialism evaluates actions by their outcomes."}
+  ],
+  "General Knowledge":[
+    {q:"Which international organization maintains the International System of Units?",a:["WHO","BIPM","UNESCO","WTO"],c:1,e:"The Bureau International des Poids et Mesures (BIPM) coordinates international measurement standards."},
+    {q:"Which element has the atomic number 74?",a:["Tungsten","Osmium","Platinum","Rhenium"],c:0,e:"Tungsten has atomic number 74."}
+  ]
+};
+
+let mcqCategory = "";
+let mcqQuestions = [];
+let mcqIndex = 0;
+let mcqCorrect = 0;
+let mcqWrong = 0;
+let mcqStageCorrect = 0;
+let mcqStageWrong = 0;
+let mcqAnswered = false;
+let mcqWrongReview = [];
+let mcqStartTime = 0;
+
+function buildCategories() {
+  $("categoryList").innerHTML = categories.map(cat => `
+    <button class="feature wide" style="margin-bottom:12px"
+      onclick="startMCQ('${cat.replace(/'/g,"\\'")}')">
+      <span class="emoji">✧</span>
+      <strong>${escapeHTML(cat)}</strong>
+    </button>
+  `).join("");
+}
+
+function startMCQ(category) {
+  mcqCategory = category;
+  mcqQuestions = questionBank[category].slice();
+  mcqIndex = 0;
+  mcqCorrect = 0;
+  mcqWrong = 0;
+  mcqStageCorrect = 0;
+  mcqStageWrong = 0;
+  mcqWrongReview = [];
+  mcqStartTime = Date.now();
+
+  showPage("mcq-question");
+  renderMCQ();
+}
+
+function renderMCQ() {
+  if (mcqIndex >= mcqQuestions.length) {
+    finishMCQ();
+    return;
+  }
+
+  const q = mcqQuestions[mcqIndex];
+
+  $("mcqCategory").textContent = mcqCategory;
+  $("mcqProgress").textContent =
+    (mcqIndex + 1) + " / " + mcqQuestions.length;
+
+  $("questionText").textContent = q.q;
+
+  $("answerOptions").innerHTML = q.a.map((opt,i) => `
+    <button class="option" onclick="selectMCQAnswer(${i})">
+      ${escapeHTML(opt)}
+    </button>
+  `).join("");
+
+  $("answerExplanation").classList.add("hidden");
+  $("nextQuestion").disabled = true;
+  mcqAnswered = false;
+}
+
+function selectMCQAnswer(index) {
+  if (mcqAnswered) return;
+
+  mcqAnswered = true;
+
+  const q = mcqQuestions[mcqIndex];
+  const options = document.querySelectorAll("#answerOptions .option");
+
+  options.forEach((btn,i) => {
+    if (i === q.c) btn.classList.add("correct");
+    if (i === index && i !== q.c) btn.classList.add("wrong");
+    btn.disabled = true;
+  });
+
+  if (index === q.c) {
+    mcqCorrect++;
+    mcqStageCorrect++;
+  } else {
+    mcqWrong++;
+    mcqStageWrong++;
+    mcqWrongReview.push({
+      question:q.q,
+      chosen:q.a[index],
+      correct:q.a[q.c]
+    });
+  }
+
+  $("explanationText").textContent = q.e;
+  $("answerExplanation").classList.remove("hidden");
+  $("nextQuestion").disabled = false;
+}
+
+function nextMCQ() {
+  if (!mcqAnswered) return;
+
+  mcqIndex++;
+
+  if (mcqIndex % 10 === 0 &&
+      mcqIndex < mcqQuestions.length) {
+    showStageResult();
+    return;
+  }
+
+  renderMCQ();
+}
+
+function showStageResult() {
+  const total = mcqStageCorrect + mcqStageWrong;
+  const score = total ?
+    Math.round(mcqStageCorrect/total*100) : 0;
+
+  $("stageScore").textContent = score + "%";
+  $("stageMeter").style.width = score + "%";
+  $("stageCorrect").textContent = mcqStageCorrect;
+  $("stageWrong").textContent = mcqStageWrong;
+
+  mcqStageCorrect = 0;
+  mcqStageWrong = 0;
+
+  showPage("mcq-stage");
+}
+
+function continueMCQ() {
+  renderMCQ();
+  showPage("mcq-question");
+}
+
+function finishMCQ() {
+  const total = mcqCorrect + mcqWrong;
+  const score = total ?
+    Math.round(mcqCorrect/total*100) : 0;
+
+  const elapsed = Math.round((Date.now()-mcqStartTime)/1000);
+
+  $("finalScore").textContent = score + "%";
+  $("finalMeter").style.width = score + "%";
+
+  $("finalRating").textContent =
+    score >= 80 ? "EXCELLENT PERFORMANCE" :
+    score >= 60 ? "STRONG PERFORMANCE" :
+    score >= 40 ? "KEEP DEVELOPING" :
+    "KEEP PRACTISING";
+
+  $("finalDetails").textContent =
+    mcqCorrect + " correct • " + mcqWrong +
+    " incorrect • " + elapsed + " seconds";
+
+  showPage("mcq-final");
+}
+
+function reviewWrongAnswers() {
+  if (!mcqWrongReview.length) {
+    alert("No incorrect answers to review.");
+    return;
+  }
+
+  alert(mcqWrongReview.map((q,i) =>
+    (i+1) + ". " + q.question +
+    "\nYour answer: " + q.chosen +
+    "\nCorrect answer: " + q.correct
+  ).join("\n\n"));
+
+}
+
+
+/* =========================================
+   DATA EXPORT
+========================================= */
+
+function exportData() {
+  const data = {
+    profile:profileData,
+    sessions:getSessions()
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "noise-farming-data.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+
+/* =========================================
+   ADD-ON: R QR CODE, VOICE UI AND NOTES
+========================================= */
+// Update this constant if GitHub Pages shows a different published URL.
+const NOISE_FARMING_PUBLIC_URL = "https://choreiraj099-jpg.github.io/NOISE-FARMNG-/";
+
+function drawNFQRCode(){
+  const canvas = $("nfQrCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,600,600);
+  if (typeof QRCode === "undefined") {
+    $("qrStatus").textContent = "QR library could not load. Connect to the internet and reopen Settings.";
+    return;
+  }
+  const holder = document.createElement("div");
+  new QRCode(holder, {text:NOISE_FARMING_PUBLIC_URL,width:600,height:600,colorDark:"#17112a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+  const image = holder.querySelector("img");
+  const qrCanvas = holder.querySelector("canvas");
+  const paint = (source) => {
+    const temp = document.createElement("canvas"); temp.width=600; temp.height=600;
+    const t=temp.getContext("2d"); t.drawImage(source,0,0,600,600);
+    const data=t.getImageData(0,0,600,600); const d=data.data;
+    for(let y=0;y<600;y++) for(let x=0;x<600;x++){
+      const i=(y*600+x)*4;
+      if(d[i]<150 && d[i+1]<150 && d[i+2]<150){
+        const k=(x/600+y/600)/2;
+        // Dark saturated gradient keeps strong contrast against white.
+        const stops=[[25,76,190],[105,48,180],[174,42,135],[150,91,20]];
+        const pos=k*(stops.length-1), a=Math.floor(pos), f=pos-a, b=stops[Math.min(a+1,stops.length-1)], c=stops[a];
+        d[i]=Math.round(c[0]*(1-f)+b[0]*f); d[i+1]=Math.round(c[1]*(1-f)+b[1]*f); d[i+2]=Math.round(c[2]*(1-f)+b[2]*f); d[i+3]=255;
+      } else { d[i]=255; d[i+1]=255; d[i+2]=255; d[i+3]=255; }
+    }
+    t.putImageData(data,0,0);
+    // A small white centre label with a multicolour R; QR error correction is set to H.
+    t.fillStyle="#ffffff"; t.fillRect(250,250,100,100);
+    const g=t.createLinearGradient(250,250,350,350); g.addColorStop(0,"#2463d6");g.addColorStop(.45,"#a13bd0");g.addColorStop(.75,"#ed65b9");g.addColorStop(1,"#e5b52b");
+    t.fillStyle=g; t.font="bold 82px Arial"; t.textAlign="center"; t.textBaseline="middle"; t.fillText("R",300,302);
+    ctx.drawImage(temp,0,0);
+    $("qrStatus").textContent="QR ready. Destination: "+NOISE_FARMING_PUBLIC_URL+" Check that this GitHub Pages address is published before printing.";
+  };
+  if(qrCanvas) paint(qrCanvas); else if(image){ image.onload=()=>paint(image); if(image.complete) paint(image); }
+}
+function downloadNFQR(){
+  const c=$("nfQrCanvas"); if(!c) return;
+  const a=document.createElement("a"); a.href=c.toDataURL("image/png"); a.download="NOISE-FARMING-R-QR.png"; a.click();
+}
+function printNFQR(){
+  drawNFQRCode();
+  setTimeout(()=>window.print(),350);
+}
+
+// Set this to your deployed secure backend URL after creating the Cloudflare Worker.
+// Never put your Gemini API key in this HTML file.
+const NF_AI_ENDPOINT = "https://choreiraj659.workers.dev";
+let nfAIHistory=[];
+function nfAIAddMessage(role, text){
+  const log=$("nfAIChatLog");
+  const empty=log.querySelector(".muted"); if(empty && nfAIHistory.length===0) log.innerHTML="";
+  const item=document.createElement("div");
+  item.style.cssText="padding:10px 12px;margin:8px 0;border-radius:12px;white-space:pre-wrap;line-height:1.5;background:"+(role==="user"?"rgba(105,65,190,.28)":"rgba(255,255,255,.08)");
+  const label=document.createElement("strong"); label.textContent=role==="user"?"YOU":"GEMINI";
+  const body=document.createElement("div"); body.textContent=text;
+  item.append(label,body); log.appendChild(item); log.scrollTop=log.scrollHeight;
+}
+async function nfAICall(text, imageData){
+  if(!NF_AI_ENDPOINT) throw new Error("AI endpoint is not configured.");
+  const payload={text:text||"Please read this image and explain the question step by step.",history:nfAIHistory.slice(0,-1).slice(-8)};
+  if(imageData){ payload.imageBase64=imageData.base64; payload.mimeType=imageData.mimeType; }
+  const response=await fetch(NF_AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error||"AI request failed ("+response.status+").");
+  if(!data.reply) throw new Error("Gemini returned an empty answer.");
+  return data.reply;
+}
+async function sendNFQuestion(fromVoice=false){
+  const input=$("nfAIInput"), text=input.value.trim(), status=$("nfAIStatus"), btn=$("nfAISendBtn");
+  if(!text){ if(!fromVoice) alert("Type a question first."); return; }
+  nfAIAddMessage("user",text); nfAIHistory.push({role:"user",text}); input.value="";
+  btn.disabled=true; btn.textContent="THINKING..."; status.textContent="Connecting to Gemini...";
+  try{
+    const reply=await nfAICall(text,null); nfAIAddMessage("assistant",reply); nfAIHistory.push({role:"assistant",text:reply});
+    status.textContent="Gemini replied successfully.";
+    if(fromVoice && "speechSynthesis" in window){ const utter=new SpeechSynthesisUtterance(reply); utter.lang="en-IN"; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utter); }
+  }catch(error){ nfAIAddMessage("assistant","Connection message: "+error.message); status.textContent=error.message; }
+  finally{btn.disabled=false;btn.textContent="ASK GEMINI";}
+}
+async function solveNFPhotoQuestion(){
+  const file=$("aiQuestionPhoto").files&&$("aiQuestionPhoto").files[0];
+  if(!file){alert("Take or choose a question photo first.");return;}
+  const status=$("aiPhotoStatus"); status.textContent="Preparing image for Gemini...";
+  try{
+    const base64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(file);});
+    const reply=await nfAICall("Read the question in this image. Solve it carefully and explain the steps in simple language.",{base64,mimeType:file.type||"image/jpeg"});
+    nfAIAddMessage("user","Please solve my uploaded photo question."); nfAIAddMessage("assistant",reply);
+    $("nfAIChatCard").scrollIntoView({behavior:"smooth",block:"start"}); status.textContent="Photo question solved by Gemini.";
+  }catch(error){status.textContent=error.message;}
+}
+let aiRecognition=null;
+function startAIVoice(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    $("aiVoiceStatus").textContent="VOICE INPUT NOT SUPPORTED IN THIS BROWSER";
+    alert("Voice input is not supported in this browser. Try a current browser with speech recognition support."); return;
+  }
+  aiRecognition=new SpeechRecognition(); aiRecognition.lang="en-IN"; aiRecognition.interimResults=false; aiRecognition.maxAlternatives=1;
+  $("aiVoiceStatus").textContent="LISTENING"; $("aiVoiceOrb").classList.add("listening");
+  aiRecognition.onresult=(event)=>{
+    const spoken=event.results[0][0].transcript;
+    $("aiVoiceTranscript").textContent="You said: "+spoken;
+    $("aiVoiceStatus").textContent="VOICE CAPTURED";
+    $("nfAIInput").value=spoken;
+    sendNFQuestion(true);
+  };
+  aiRecognition.onerror=()=>{$("aiVoiceStatus").textContent="VOICE INPUT STOPPED";};
+  aiRecognition.onend=()=>{$("aiVoiceOrb").classList.remove("listening"); if($("aiVoiceStatus").textContent==="LISTENING") $("aiVoiceStatus").textContent="VOICE ASSISTANT READY";};
+  aiRecognition.start();
+}
+function previewAIQuestion(event){
+  const file=event.target.files&&event.target.files[0]; if(!file)return;
+  if(!file.type.startsWith("image/")){alert("Please choose an image.");return;}
+  if(file.size>8*1024*1024){alert("Choose an image smaller than 8 MB.");event.target.value="";return;}
+  const reader=new FileReader(); reader.onload=()=>{$("aiQuestionPreview").src=reader.result; $("aiQuestionPreview").classList.remove("hidden"); $("aiPhotoStatus").textContent="Image ready. Tap SOLVE PHOTO WITH GEMINI after the secure endpoint is configured.";}; reader.readAsDataURL(file);
+}
+function updateNotePreview(){
+  const text=$("noteInput").value.trim()||"Your yellow-pen notes will appear here.";
+  const preview=$("notePreview"); preview.textContent=text; preview.className="hand-note "+$("noteStyle").value;
+}
+function saveAINote(){
+  const content=$("noteInput").value.trim(); if(!content){alert("Write some notes first.");return;}
+  const notes=JSON.parse(localStorage.getItem("nf_ai_notes")||"[]");
+  notes.unshift({content,style:$("noteStyle").value,date:new Date().toLocaleString()});
+  localStorage.setItem("nf_ai_notes",JSON.stringify(notes));
+  $("noteStatus").textContent="Saved on this device • "+notes.length+" saved note(s).";
+  updateNotePreview();
+}
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+buildCategories();
+
+if (profileData) {
+  updateProfileDisplay();
+}
+
+</script>
+
+</body>
+</html>
+
